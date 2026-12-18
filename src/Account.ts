@@ -130,7 +130,23 @@ export class Account extends Metadatable(EventEmitter) {
 	 * @return {boolean}
 	 */
 	checkPassword(pass: string): boolean {
+		if (!this.password || typeof pass !== 'string') {
+			return false;
+		}
 		return bcrypt.compareSync(pass, this.password);
+	}
+
+	/**
+	 * Non-blocking version of checkPassword. Prefer this in network handlers:
+	 * the sync compare blocks the event loop for the whole bcrypt round.
+	 * @param {string} pass Unhashed password to check against account's password
+	 * @return {Promise<boolean>}
+	 */
+	async checkPasswordAsync(pass: string): Promise<boolean> {
+		if (!this.password || typeof pass !== 'string') {
+			return false;
+		}
+		return bcrypt.compare(pass, this.password);
 	}
 
 	save() {
